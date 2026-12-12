@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the data-theme attribute set by the theme toggle */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light theme (default). #F4F0EC is the main color. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #f4f0ec;
+  --surface: #fcfaf8;
+  --line: #ddd4cb;
+  --fg: #2a2420;
+  --muted: #736a61;
+  --accent: #a4502f;
+  --primary: #2a2420;
+  --primary-fg: #f4f0ec;
+  --danger: #9a2b1b;
+  --danger-bg: #f7ddd6;
+}
+
+/* Dark theme: the main color becomes the text and button color */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171412;
+  --surface: #211d1a;
+  --line: #3a332e;
+  --fg: #f4f0ec;
+  --muted: #a69c92;
+  --accent: #e5a48a;
+  --primary: #f4f0ec;
+  --primary-fg: #1b1816;
+  --danger: #f2a69b;
+  --danger-bg: #3b1a16;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Ripple theme transition: the new theme is revealed by a growing circle
+   (animated from ThemeToggle), so the default cross-fade is switched off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
