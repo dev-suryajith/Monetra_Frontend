@@ -26,6 +26,7 @@ type ConfirmOptions = {
   title: string;
   message?: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean; // red confirm button, for deletes
 };
 
@@ -164,7 +165,7 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
 
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <MButton type="button" onClick={() => answer(false)} className={plainButton}>
-                  Cancel
+                  {dialog.cancelLabel || "Cancel"}
                 </MButton>
                 <MButton
                   type="button"

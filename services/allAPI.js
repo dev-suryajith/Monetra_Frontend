@@ -11,6 +11,13 @@ export const loginUserAPI = async (reqBody) => {
 export const getUserAPI = async (reqHeader) => {
     return await commonAPI("GET", `${serverURL}/auth/me`, {}, reqHeader)
 }
+// The 4-digit app PIN, saved (hashed) in the database
+export const setPinAPI = async (reqBody, reqHeader) => {
+    return await commonAPI("PUT", `${serverURL}/auth/pin`, reqBody, reqHeader)
+}
+export const verifyPinAPI = async (reqBody, reqHeader) => {
+    return await commonAPI("POST", `${serverURL}/auth/pin/verify`, reqBody, reqHeader)
+}
 export const getExpensesAPI = async (reqHeader) => {
     return await commonAPI("GET", `${serverURL}/expenses`, {}, reqHeader)
 }

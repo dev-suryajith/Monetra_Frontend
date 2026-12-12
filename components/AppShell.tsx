@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { isAxiosError } from "axios";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { getUserAPI } from "@/services/allAPI";
 import { authHeader, clearSession, getToken, saveUser, useUser } from "@/lib/session";
+import { cancelPinChange, requestPinReset, useAppLock, watchForRelock } from "@/lib/appLock";
 import { useAlerts } from "@/components/Alerts";
+import PinScreen, { type PinMode } from "@/components/PinScreen";
 import ThemeToggle from "@/components/ThemeToggle";
 import MButton from "@/components/MButton";
 
@@ -60,6 +62,24 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const user = useUser();
   const alerts = useAlerts();
+  const appLock = useAppLock();
+
+  // A user saved by an older version has no hasPin yet; wait for the refresh from the server
+  const pinKnown = typeof user?.hasPin === "boolean";
+
+  // Everyone must have a PIN: no PIN yet -> create one, otherwise enter it when the app opens
+  const pinMode: PinMode | null = !user || !pinKnown
+    ? null
+    : !user.hasPin
+      ? "setup"
+      : !appLock.unlocked
+        ? "unlock"
+        : appLock.changing
+          ? "change"
+          : null;
+
+  // Lock again after the app sat in the background for a while
+  useEffect(() => watchForRelock(), []);
 
   // Send logged-out visitors to /login, and refresh the stored user from the server
   useEffect(() => {
@@ -82,7 +102,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const handleLogout = async () => {
     const confirmed = await alerts.confirm({
       title: "Log out?",
-      message: "You will need to log in again to see your expenses.",
+      message: "You will need your password to log in again.",
       confirmLabel: "Log out",
     });
     if (!confirmed) return;
@@ -92,12 +112,34 @@ export default function AppShell({ children }: { children: ReactNode }) {
     router.replace("/login");
   };
 
+  // From the PIN screen: forget the session and go back to the password
+  const logoutFromPin = (reason?: string) => {
+    requestPinReset(); // the next password login removes the old PIN
+    clearSession();
+    if (reason) alerts.error(reason);
+    router.replace("/login");
+  };
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // The screen is always rendered (so navigation stays instant) but kept hidden
-  // until the stored user is known, which avoids a flash for logged-out visitors
+  // until the stored user is known, which avoids a flash for logged-out visitors.
+  // While a PIN screen is showing, everything behind it stays hidden too.
   return (
-    <div className={`flex flex-1 bg-bg ${user ? "" : "invisible"}`}>
+    <div className={`flex flex-1 bg-bg ${user && pinKnown && !pinMode ? "" : "invisible"}`}>
+      <AnimatePresence>
+        {user && pinMode && (
+          <PinScreen
+            key={pinMode}
+            mode={pinMode}
+            userName={user.name}
+            onLogout={logoutFromPin}
+            onDone={alerts.success}
+            onCancel={cancelPinChange}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Sidebar: tablets and larger */}
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex lg:w-64">
         <p className="px-3 py-2 text-xl font-bold text-accent">Monetra</p>

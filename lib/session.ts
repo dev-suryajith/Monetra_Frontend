@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { lockApp } from "@/lib/appLock";
 
 // The logged-in user and token are kept in localStorage under these keys
 const TOKEN_KEY = "token";
@@ -9,6 +10,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  hasPin?: boolean; // the account has a PIN saved in the database
 };
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -29,6 +31,7 @@ export const saveSession = (token: string, user: User) => {
 export const clearSession = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  lockApp();
   window.dispatchEvent(new Event(CHANGE_EVENT));
 };
 

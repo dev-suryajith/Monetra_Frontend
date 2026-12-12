@@ -7,6 +7,7 @@ import { isAxiosError } from "axios";
 import { motion } from "framer-motion";
 import { loginUserAPI, registerUserAPI } from "@/services/allAPI";
 import { saveSession } from "@/lib/session";
+import { clearPinReset, unlockApp, wantsPinReset } from "@/lib/appLock";
 import { useAlerts } from "@/components/Alerts";
 import Version from "@/components/Version";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -38,8 +39,12 @@ export default function AuthForm({ mode }: Props) {
     try {
       const result = isSignup
         ? await registerUserAPI({ name, email, password })
-        : await loginUserAPI({ email, password });
+        : await loginUserAPI({ email, password, resetPin: wantsPinReset() });
       saveSession(result.data.token, result.data.user);
+      clearPinReset();
+      // The password was just typed, so there is no need to ask for the PIN as well.
+      // An account without a PIN is asked to create one next.
+      if (result.data.user.hasPin) unlockApp();
       alerts.success(
         isSignup ? `Welcome, ${result.data.user.name}` : `Welcome back, ${result.data.user.name}`
       );

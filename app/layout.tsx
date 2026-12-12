@@ -16,6 +16,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Monetra",
   description: "Monetra - sign up or log in",
+  // Opens full screen, without browser bars, when added to an iPhone home screen
+  appleWebApp: { capable: true, title: "Monetra", statusBarStyle: "default" },
 };
 
 // Runs before the page paints so the saved (or system) theme shows without a flash
