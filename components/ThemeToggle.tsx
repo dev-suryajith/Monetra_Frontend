@@ -1,7 +1,6 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import MButton from "@/components/MButton";
 
 const applyTheme = (theme: "light" | "dark") => {
   document.documentElement.dataset.theme = theme;
@@ -27,10 +26,21 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       Math.max(y, window.innerHeight - y)
     );
 
+    // While the ripple runs, the page underneath must not change at all. Every
+    // element normally fades its colors (transition-colors), and hundreds of
+    // those fades at once make the browser redraw the whole page on every frame,
+    // which is what stutters on phones. This attribute switches them off (see
+    // globals.css) so the new theme appears in one step and only the circle moves.
+    const root = document.documentElement;
+    root.dataset.themeSwitching = "";
+
     const transition = document.startViewTransition(() => applyTheme(next));
+    const done = () => delete root.dataset.themeSwitching;
+    transition.finished.finally(done);
+    window.setTimeout(done, 1000); // safety net in case the browser never reports the end
     transition.ready
       .then(() => {
-        document.documentElement.animate(
+        root.animate(
           {
             clipPath: [
               `circle(0px at ${x}px ${y}px)`,
@@ -38,8 +48,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
             ],
           },
           {
-            duration: 600,
-            easing: "ease-in-out",
+            duration: 450,
+            easing: "ease-out",
             pseudoElement: "::view-transition-new(root)",
           }
         );
@@ -48,7 +58,9 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   };
 
   return (
-    <MButton
+    // A plain button on purpose: a press animation here would keep changing the
+    // page while the ripple is being drawn
+    <button
       type="button"
       onClick={handleClick}
       aria-label="Switch between light and dark theme"
@@ -81,6 +93,6 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
       </svg>
-    </MButton>
+    </button>
   );
 }

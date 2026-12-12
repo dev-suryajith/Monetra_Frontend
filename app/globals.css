@@ -61,3 +61,11 @@ body {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* Set by ThemeToggle while the ripple runs: nothing on the page may animate
+   during it, otherwise the browser redraws everything on every frame. */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}

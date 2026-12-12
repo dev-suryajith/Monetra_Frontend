@@ -165,9 +165,10 @@ export default function Dashboard() {
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-bg">
                         <motion.div
-                          className="h-2 rounded-full bg-accent"
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(amount / monthTotal) * 100}%` }}
+                          className="h-2 origin-left rounded-full bg-accent"
+                          style={{ width: `${(amount / monthTotal) * 100}%` }}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
                           transition={{ duration: 0.6, ease: "easeOut", delay: 0.3 }}
                         />
                       </div>
