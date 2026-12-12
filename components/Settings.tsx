@@ -6,6 +6,7 @@ import { useAlerts } from "@/components/Alerts";
 import FadeIn from "@/components/FadeIn";
 import ThemeToggle from "@/components/ThemeToggle";
 import MButton from "@/components/MButton";
+import Version from "@/components/Version";
 
 export default function Settings() {
   const router = useRouter();
@@ -58,6 +59,8 @@ export default function Settings() {
       >
         Log out
       </MButton>
+
+      <Version className="mt-8" />
     </FadeIn>
   );
 }

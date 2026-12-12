@@ -169,21 +169,6 @@ export default function SplitDetail({ split, today, onBack, onChanged }: Props) 
             >
               <p className="truncate text-sm text-muted">{name}</p>
               <p className="mt-1 truncate text-2xl font-semibold text-fg">{formatMoney(spent)}</p>
-              <div className="mt-3 h-2 rounded-full bg-bg">
-                <motion.div
-                  className="h-2 rounded-full bg-accent"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${total ? (spent / total) * 100 : 0}%` }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                />
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                {Math.abs(balance) < 0.005
-                  ? "All settled"
-                  : balance > 0
-                    ? `Gets back ${formatMoney(balance)}`
-                    : `Owes ${formatMoney(-balance)}`}
-              </p>
             </motion.div>
           );
         })}

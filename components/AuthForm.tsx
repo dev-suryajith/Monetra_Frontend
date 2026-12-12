@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { loginUserAPI, registerUserAPI } from "@/services/allAPI";
 import { saveSession } from "@/lib/session";
 import { useAlerts } from "@/components/Alerts";
+import Version from "@/components/Version";
 import ThemeToggle from "@/components/ThemeToggle";
 import MButton from "@/components/MButton";
 
@@ -139,6 +140,8 @@ export default function AuthForm({ mode }: Props) {
             {isSignup ? "Log in" : "Sign up"}
           </Link>
         </p>
+
+        <Version className="mt-6 text-center" />
       </motion.div>
     </main>
   );
